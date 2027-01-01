@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tester-Einladung · Raptor Store</title>
+<style>
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1020;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.card{background:#151c33;border:1px solid #2a3560;border-radius:24px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.big{font-size:64px}
+h1{margin:10px 0 6px;font-size:28px}
+p{color:#b9c2e0;line-height:1.5}
+.code{font-size:30px;font-weight:800;letter-spacing:3px;background:#0b1020;border:2px dashed #7c5cff;border-radius:16px;padding:14px;margin:18px 0}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #2a3560;background:#0b1020;color:#fff;font-size:18px;text-align:center;letter-spacing:2px;text-transform:uppercase}
+button{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#7c5cff,#00c2ff);color:#fff;font-size:18px;font-weight:700;margin-top:14px;cursor:pointer}
+.small{font-size:13px;color:#8b96bd}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="big">🧪🦖</div>
+<h1>Tester-Einladung</h1>
+<p id="appText">Du bist als App-Tester im Raptor Store eingeladen.</p>
+<p>Dein Tester-Code aus der E-Mail:</p>
+<div class="code" id="codeAnzeige">––––––––</div>
+<label class="small" for="codeEingabe">Code eingeben oder prüfen:</label>
+<input id="codeEingabe" maxlength="8" placeholder="CODE">
+<button onclick="annehmen()">✅ Einladung annehmen</button>
+<p class="small">Nach dem Bestätigen öffnet sich die Raptor Store App und du bist automatisch Tester. Melde dich dort mit deinem Konto an.</p>
+<p class="small">Dein Rudel. Dein Revier. Deine Rückendeckung.<br>RaptorForge Studio</p>
+</div>
+<script>
+var params=new URLSearchParams(location.search);
+var code=(params.get("code")||"").toUpperCase();
+var app=params.get("app")||"";
+if(app)document.getElementById("appText").textContent="Du bist als App-Tester für \""+app+"\" im Raptor Store eingeladen.";
+if(code){
+  document.getElementById("codeAnzeige").textContent=code;
+  document.getElementById("codeEingabe").value=code;
+}
+function annehmen(){
+  var c=document.getElementById("codeEingabe").value.trim().toUpperCase();
+  if(c.length<4){alert("Bitte den Tester-Code aus deiner E-Mail eingeben.");return}
+  location.href="raptorstore://test/"+c;
+}
+</script>
+</body>
+</html>
