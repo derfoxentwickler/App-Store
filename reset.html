@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwort ändern · Raptor Store</title>
+<style>
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b120d;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.card{background:#14231a;border:1px solid #245c38;border-radius:24px;padding:28px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.big{font-size:64px}
+h1{margin:10px 0 6px;font-size:28px}
+p{color:#b9d6c2;line-height:1.5}
+.code{font-size:30px;font-weight:800;letter-spacing:3px;background:#0b120d;border:2px dashed #2fbf71;border-radius:16px;padding:14px;margin:18px 0}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #245c38;background:#0b120d;color:#fff;font-size:18px;text-align:center;letter-spacing:2px;text-transform:uppercase}
+button{width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(135deg,#1e9e57,#2fbf71);color:#fff;font-size:18px;font-weight:700;margin-top:14px;cursor:pointer}
+.small{font-size:13px;color:#8fb89d}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="big">🔑🦖</div>
+<h1>Passwort ändern</h1>
+<p>Du hast ein neues Passwort für dein Raptor-Store-Konto angefordert.</p>
+<p>Dein Code aus der E-Mail:</p>
+<div class="code" id="codeAnzeige">––––––––</div>
+<label class="small" for="codeEingabe">Code eingeben oder prüfen:</label>
+<input id="codeEingabe" maxlength="8" placeholder="CODE">
+<button onclick="weiter()">🔑 In der App Passwort ändern</button>
+<p class="small">Nach dem Tippen öffnet sich die Raptor Store App. Dort trägst du dein neues Passwort ein. Der Code gilt 30 Minuten.</p>
+<p class="small">Dein Rudel. Dein Revier. Deine Rückendeckung.<br>RaptorForge Studio</p>
+</div>
+<script>
+var params=new URLSearchParams(location.search);
+var code=(params.get("code")||"").toUpperCase();
+if(code){
+  document.getElementById("codeAnzeige").textContent=code;
+  document.getElementById("codeEingabe").value=code;
+}
+function weiter(){
+  var c=document.getElementById("codeEingabe").value.trim().toUpperCase();
+  if(c.length<4){alert("Bitte den Code aus deiner E-Mail eingeben.");return}
+  location.href="raptorstore://reset/"+c;
+}
+</script>
+</body>
+</html>
