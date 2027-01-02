@@ -176,7 +176,7 @@
       <p class="lead">Trage dich hier als Entwickler ein. Der Owner prüft deine Anfrage: <strong>Genehmigt = du bekommst die Rechte zum Hochladen.</strong> Abgelehnt = keine Rechte. Dein Rudel. Dein Revier. Deine Rückendeckung.</p>
       <div class="steps">
         <div class="step"><b>1</b><span>Eintragen</span><p>Fülle unten das Entwickler-Formular aus.</p></div>
-        <div class="step"><b>2</b><span>Owner prüft</span><p>Du schickst die Anfrage an den Owner, er prüft sie im Owner-Bereich unten.</p></div>
+        <div class="step"><b>2</b><span>Owner prüft</span><p>Du schickst die Anfrage an den Owner, er prüft sie und entscheidet, ob du angenommen wirst.</p></div>
         <div class="step"><b>3</b><span>Rechte bekommen</span><p>Erst nach der Genehmigung darfst du Apps hochladen.</p></div>
       </div>
     </div>
@@ -251,7 +251,7 @@
     <div class="success" id="successBox" role="status">
       <h3>✅ Anfrage erstellt!</h3>
       <p>Dein Antragscode: <span class="code" id="successCode"></span><br>
-      Schicke die Anfrage jetzt per E-Mail oder als kopierten Text an den Owner, damit sie geprüft wird. Auf diesem Gerät siehst du sie unten im Owner-Bereich auch schon.</p>
+      Schicke die Anfrage jetzt per E-Mail oder als kopierten Text an den Owner, damit sie geprüft wird.</p>
       <div class="actions">
         <a class="btn primary" id="mailBtn" href="#">📧 Anfrage per E-Mail an den Owner senden</a>
         <button type="button" id="copyBtn">📋 Anfrage-Text kopieren</button>
@@ -259,34 +259,6 @@
     </div>
   </section>
 
-  <section class="panel" id="owner">
-    <div class="section-head">
-      <div>
-        <h2>👑 Owner-Bereich: Anfragen prüfen</h2>
-        <p>Hier prüft der Owner die Entwickler-Anfragen, die ihm per E-Mail oder Text geschickt wurden. <strong>Genehmigen = Rechte geben. Ablehnen = keine Rechte.</strong> Die Entscheidung kopierst du danach, schickst sie dem Entwickler und trägst sie in der App ein. Sobald ein Server Website und App verbindet, läuft das automatisch.</p>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><b id="countWait">0</b><span>⏳ Wartend</span></div>
-      <div class="stat"><b id="countOk">0</b><span>✅ Genehmigt</span></div>
-      <div class="stat"><b id="countNo">0</b><span>❌ Abgelehnt</span></div>
-    </div>
-
-    <div class="import-box">
-      <label for="importText">Anfrage-Text hier einfügen <small style="color:var(--muted)">(wenn dir ein Entwickler seinen Text geschickt hat)</small></label>
-      <textarea id="importText" placeholder="Füge hier den kopierten Anfrage-Text ein …" style="margin-top:8px"></textarea>
-      <div class="actions" style="margin-top:10px">
-        <button type="button" id="importBtn">📥 Anfrage übernehmen</button>
-      </div>
-    </div>
-
-    <div class="empty" id="emptyBox">
-      <b>Noch keine Anfragen</b>
-      Sobald sich ein Entwickler oben einträgt oder du einen Anfrage-Text einfügst, erscheint die Anfrage hier zur Prüfung.
-    </div>
-    <div class="requests" id="requestList"></div>
-  </section>
 
   <section class="panel" id="regeln">
     <div class="section-head">
@@ -306,7 +278,6 @@
 <nav class="bottom-bar" aria-label="Entwickler-Bereich">
   <div class="bottom-inner">
     <a class="btn primary" href="#entwickler">👨‍💻 Als Entwickler eintragen</a>
-    <a class="btn" href="#owner">👑 Owner: Anfragen prüfen</a>
   </div>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -323,8 +294,6 @@
   var successCode = document.getElementById("successCode");
   var mailBtn = document.getElementById("mailBtn");
   var copyBtn = document.getElementById("copyBtn");
-  var list = document.getElementById("requestList");
-  var emptyBox = document.getElementById("emptyBox");
   var toast = document.getElementById("toast");
   var toastTimer = null;
 
@@ -356,18 +325,8 @@
       "Erste App: " + (r.appName || "—"),
       "Geplante Apps / Erfahrung: " + r.about,
       "",
-      "Bitte im Owner-Bereich prüfen: Genehmigen = Rechte geben, Ablehnen = keine Rechte."
+      "Bitte prüfen: Annehmen = Rechte geben, Ablehnen = keine Rechte."
     ].join("\n");
-  }
-  function decisionText(r){
-    if (r.status === "ok"){
-      return "✅ RAPTOR STORE – ENTWICKLER GENEHMIGT\nAntragscode: " + r.code +
-        "\nKontoname: " + r.account + "\nStudio: " + r.studio +
-        "\nDu hast jetzt die Entwickler-Rechte: Du darfst Apps hochladen (Hochladen kostet Coins über den Discord-Bot), App-Tester eintragen und Test-Links nutzen. Neue Apps starten unsichtbar nur für Tester und Gründer.";
-    }
-    return "❌ RAPTOR STORE – ENTWICKLER-ANFRAGE ABGELEHNT\nAntragscode: " + r.code +
-      "\nKontoname: " + r.account + "\nStudio: " + r.studio +
-      "\nDu bekommst keine Entwickler-Rechte und kannst keine Apps hochladen.";
   }
   function copyText(text, msg){
     function done(){ showToast(msg); }
@@ -382,11 +341,6 @@
       catch(e){ showToast("Kopieren ging nicht – bitte Text markieren und kopieren."); }
       document.body.removeChild(ta);
     }
-  }
-  function statusPill(r){
-    if (r.status === "ok") return '<span class="pill ok">✅ Genehmigt – Rechte aktiv</span>';
-    if (r.status === "no") return '<span class="pill no">❌ Abgelehnt – keine Rechte</span>';
-    return '<span class="pill wait">⏳ Wartet auf Genehmigung</span>';
   }
   function updateStatusCard(){
     var title = document.getElementById("statusTitle");
@@ -415,55 +369,8 @@
       rights.innerHTML = '<li class="off">Apps hochladen</li><li class="off">App-Tester eintragen</li><li class="off">Test-Link bekommen</li>';
     }
   }
-  function render(){
-    var wait = 0, ok = 0, no = 0;
-    requests.forEach(function(r){
-      if (r.status === "ok") ok++; else if (r.status === "no") no++; else wait++;
-    });
-    document.getElementById("countWait").textContent = wait;
-    document.getElementById("countOk").textContent = ok;
-    document.getElementById("countNo").textContent = no;
-    emptyBox.style.display = requests.length ? "none" : "block";
+  function render(){ updateStatusCard(); }
 
-    list.innerHTML = requests.map(function(r, idx){
-      var decision = r.status === "ok"
-        ? '<p class="decision">✅ Genehmigt: ' + esc(r.account) + ' hat die Entwickler-Rechte und darf Apps hochladen.</p>'
-        : r.status === "no"
-        ? '<p class="decision">❌ Abgelehnt: ' + esc(r.account) + ' bekommt keine Rechte.</p>'
-        : '<p class="decision">⏳ Noch nicht entschieden – der Entwickler hat noch keine Rechte.</p>';
-      return '<article class="request">' +
-        '<div class="request-top"><div><h3>👨‍💻 ' + esc(r.studio) + '</h3>' +
-        '<p class="meta">Konto: <strong>' + esc(r.account) + '</strong> · Code: <span class="code">' + esc(r.code) + '</span></p></div>' +
-        statusPill(r) + '</div>' +
-        '<div class="details">' +
-          '<div><span>Kontakt</span>' + esc(r.contact) + '</div>' +
-          '<div><span>Discord-ID</span>' + esc(r.discord || "—") + '</div>' +
-          '<div><span>Kategorie</span>' + esc(r.category) + '</div>' +
-          '<div><span>Erste App</span>' + esc(r.appName || "—") + '</div>' +
-          '<div style="grid-column:1/-1"><span>Geplante Apps / Erfahrung</span>' + esc(r.about) + '</div>' +
-        '</div>' + decision +
-        '<div class="actions">' +
-          '<button type="button" class="approve" data-action="approve" data-idx="' + idx + '">✅ Genehmigen – Rechte geben</button>' +
-          '<button type="button" class="reject" data-action="reject" data-idx="' + idx + '">❌ Ablehnen – keine Rechte</button>' +
-          (r.status !== "wait" ? '<button type="button" data-action="copy-decision" data-idx="' + idx + '">📋 Entscheidung kopieren</button>' : '') +
-          (r.status !== "wait" ? '<button type="button" class="ghost" data-action="reset" data-idx="' + idx + '">↩️ Erneut prüfen</button>' : '') +
-        '</div></article>';
-    }).join("");
-    updateStatusCard();
-  }
-
-  list.addEventListener("click", function(e){
-    var btn = e.target.closest("button[data-action]");
-    if (!btn) return;
-    var r = requests[Number(btn.getAttribute("data-idx"))];
-    if (!r) return;
-    var action = btn.getAttribute("data-action");
-    if (action === "approve"){ r.status = "ok"; lastCode = r.code; showToast("✅ Genehmigt – " + r.account + " hat jetzt die Rechte."); }
-    if (action === "reject"){ r.status = "no"; lastCode = r.code; showToast("❌ Abgelehnt – " + r.account + " bekommt keine Rechte."); }
-    if (action === "reset"){ r.status = "wait"; lastCode = r.code; showToast("Anfrage ist wieder offen."); }
-    if (action === "copy-decision"){ copyText(decisionText(r), "Entscheidung kopiert – jetzt an den Entwickler schicken."); return; }
-    render();
-  });
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
@@ -500,41 +407,6 @@
   copyBtn.addEventListener("click", function(){
     var r = requests.filter(function(x){ return x.code === lastCode; })[0];
     if (r) copyText(requestText(r), "Anfrage-Text kopiert.");
-  });
-
-  document.getElementById("importBtn").addEventListener("click", function(){
-    var raw = document.getElementById("importText").value.trim();
-    if (!raw){ showToast("Bitte zuerst einen Anfrage-Text einfügen."); return; }
-    function pick(label){
-      var m = raw.match(new RegExp(label + ":\\s*(.+)"));
-      return m ? m[1].trim() : "";
-    }
-    var r = {
-      code: pick("Antragscode") || makeCode(),
-      account: pick("Kontoname im Raptor Store"),
-      studio: pick("Studio-/Entwicklername"),
-      contact: pick("Kontakt"),
-      discord: pick("Discord-ID"),
-      category: pick("Kategorie"),
-      appName: pick("Erste App"),
-      about: pick("Geplante Apps / Erfahrung"),
-      status: "wait"
-    };
-    if (r.discord === "—") r.discord = "";
-    if (r.appName === "—") r.appName = "";
-    if (!r.account || !r.studio){
-      showToast("Das sieht nicht nach einer Entwickler-Anfrage aus.");
-      return;
-    }
-    if (requests.some(function(x){ return x.code === r.code; })){
-      showToast("Diese Anfrage ist schon im Owner-Bereich.");
-      return;
-    }
-    requests.unshift(r);
-    lastCode = r.code;
-    document.getElementById("importText").value = "";
-    render();
-    showToast("Anfrage übernommen – jetzt genehmigen oder ablehnen.");
   });
 
   render();
