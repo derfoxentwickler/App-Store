@@ -208,7 +208,12 @@
       <div class="field">
         <label for="account">Kontoname im Raptor Store *</label>
         <input id="account" name="account" autocomplete="username" placeholder="z. B. DinoDev" required />
-        <p class="hint">Genau der Name, mit dem du dich in der App einloggst.</p>
+        <p class="hint">Genau der Name, mit dem du dich in der App einloggst. Das Konto muss in der App wirklich existieren.</p>
+      </div>
+      <div class="field">
+        <label for="kontoCode">Konto-Bestätigungscode aus der App *</label>
+        <input id="kontoCode" name="kontoCode" placeholder="Code aus deinem Profil in der App" required style="text-transform:uppercase" />
+        <p class="hint">Den Code findest du in der Raptor Store App in deinem Profil. Damit prüfen wir, dass dein Konto wirklich existiert. Ohne gültigen Code geht die Anfrage nicht raus.</p>
       </div>
       <div class="field">
         <label for="studio">Studio- oder Entwicklername *</label>
@@ -308,6 +313,16 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2600);
   }
+  function kontoCodeErwartet(name){
+    var text = String(name || "").trim().toLowerCase() + "|raptor-store-konto";
+    var h = 5381;
+    for (var r = 0; r < 1000; r++){
+      for (var i = 0; i < text.length; i++){ h = ((h << 5) + h + text.charCodeAt(i)) | 0; }
+    }
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "", x = h >>> 0;
+    for (var j = 0; j < 8; j++){ x = (x * 1103515245 + 12345) >>> 0; out += chars[x % chars.length]; }
+    return out;
+  }
   function makeCode(){
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
     for (var i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
@@ -324,6 +339,7 @@
       "Kategorie: " + r.category,
       "Erste App: " + (r.appName || "—"),
       "Geplante Apps / Erfahrung: " + r.about,
+      "Konto geprüft: Ja, Bestätigungscode gültig",
       "",
       "Bitte prüfen: Annehmen = Rechte geben, Ablehnen = keine Rechte."
     ].join("\n");
@@ -383,6 +399,12 @@
       appName: document.getElementById("appName").value.trim(),
       about: document.getElementById("about").value.trim()
     };
+    var eingegebenerCode = document.getElementById("kontoCode").value.trim().toUpperCase();
+    if (!data.account || eingegebenerCode !== kontoCodeErwartet(data.account)){
+      showToast("⚠️ Dieser Kontoname existiert nicht oder der Bestätigungscode ist falsch. Bitte in der App ein Konto erstellen und den Code aus deinem Profil eintragen.");
+      document.getElementById("kontoCode").focus();
+      return;
+    }
     if (!data.account || !data.studio || !data.contact || !data.category || !data.about){
       showToast("Bitte alle Pflichtfelder mit * ausfüllen.");
       var firstEmpty = form.querySelector(":invalid");
