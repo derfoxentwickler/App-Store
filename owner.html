@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raptor Store Owner · Entwickler annehmen</title>
+<style>
+:root{--bg:#0b120d;--card:#14231a;--card2:#1a2e21;--line:#245c38;--text:#f2f7f3;--muted:#a9c4b2;--green:#2fbf71;--green2:#1e9e57;--gold:#f1c40f;--red:#e05252}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#0e2a18,#14532d);padding:26px 18px 20px;text-align:center;border-bottom:2px solid var(--line)}
+header .big{font-size:54px}
+header h1{margin:6px 0 4px;font-size:28px}
+header p{margin:0;color:var(--muted)}
+main{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+.stats{display:flex;gap:10px;margin:6px 0 16px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:20px}
+.muted{color:var(--muted);line-height:1.5}
+label{display:block;font-weight:700;margin:12px 0 6px}
+textarea{width:100%;min-height:130px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#0e1a12;color:var(--text);font-size:15px;font-family:inherit}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:var(--green2);color:#fff;font-size:16px;font-weight:800;margin-top:12px;cursor:pointer}
+button.gold{background:#8a6d00}
+button.red{background:#b02323}
+button.grey{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.anfrage{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:#0e1a12}
+.anfrage h3{margin:0 0 4px;font-size:19px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.badge.offen{background:#5c4a00;color:var(--gold)}
+.badge.genehmigt{background:#14532d;color:#7ee2a8}
+.badge.abgelehnt{background:#5c1a1a;color:#ff9c9c}
+.detail{color:var(--muted);line-height:1.55;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px dashed var(--line);border-radius:13px;padding:13px;font-family:inherit}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;background:#1d2c22;border:1px solid var(--green);border-radius:14px;padding:14px 16px;font-weight:700;display:none;z-index:10}
+a{color:#7ee2a8}
+.footer{text-align:center;color:var(--muted);padding:10px}
+</style>
+</head>
+<body>
+<header>
+<div class="big">👑🦖</div>
+<h1>Raptor Store Owner</h1>
+<p>Entwickler-Anfragen prüfen und annehmen.<br>Dein Rudel. Dein Revier. Deine Rückendeckung.</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><b id="statOffen">0</b><span>⏳ Wartend</span></div>
+<div class="stat"><b id="statGenehmigt">0</b><span>✅ Angenommen</span></div>
+<div class="stat"><b id="statAbgelehnt">0</b><span>❌ Abgelehnt</span></div>
+</div>
+
+<div class="card">
+<h2>📥 Neue Entwickler-Anfrage übernehmen</h2>
+<p class="muted">Füge hier den kompletten Anfrage-Text ein, den du per E-Mail von der Entwickler-Webseite bekommen hast. Die Anfrage erscheint dann unten zum Annehmen oder Ablehnen.</p>
+<label for="importText">Anfrage-Text</label>
+<textarea id="importText" placeholder="Anfrage-Text hier einfügen …"></textarea>
+<button class="gold" onclick="anfrageUebernehmen()">📥 Anfrage übernehmen</button>
+</div>
+
+<div class="card">
+<h2>👨‍💻 Entwickler-Anfragen</h2>
+<p class="muted" id="leerText">Noch keine Anfragen. Übernimm oben eine Anfrage aus deiner E-Mail.</p>
+<div id="liste"></div>
+</div>
+
+<div class="card">
+<h2>ℹ️ So geht es nach dem Annehmen weiter</h2>
+<p class="muted">1. Anfrage hier <b>annehmen</b> oder ablehnen.<br>
+2. Den Entscheidungs-Text kopieren und dem Entwickler schicken.<br>
+3. Den Anfrage-Text in der Raptor Store App im Adminbereich unter „Entwickler-Anfragen“ einfügen und dort genehmigen – dann hat er in der App die Rechte zum Hochladen.</p>
+<p class="muted">Entwickler-Webseite: <a href="https://derfoxentwickler.github.io/App-Store/">https://derfoxentwickler.github.io/App-Store/</a></p>
+</div>
+<div class="footer">RaptorForge Studio · Raptor Store Owner-Bereich</div>
+</main>
+<div id="toast"></div>
+<script>
+function $(id){return document.getElementById(id)}
+function lade(){try{return JSON.parse(localStorage.getItem("rs_owner_anfragen")||"[]")}catch(e){return[]}}
+function speichere(l){localStorage.setItem("rs_owner_anfragen",JSON.stringify(l))}
+function toast(t){var el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(function(){el.style.display="none"},4200)}
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function pick(text,label){var m=text.match(new RegExp(label+":\\s*(.+)"));return m?m[1].trim():""}
+function anfrageUebernehmen(){
+  var text=$("importText").value.trim();
+  if(!text){toast("⚠️ Bitte zuerst den Anfrage-Text einfügen");return}
+  var d={
+    code:pick(text,"Antragscode"),
+    konto:pick(text,"Kontoname im Raptor Store")||pick(text,"Kontoname"),
+    studio:pick(text,"Studio-/Entwicklername")||pick(text,"Studio"),
+    kontakt:pick(text,"Kontakt"),
+    discord:pick(text,"Discord-ID"),
+    kategorie:pick(text,"Kategorie"),
+    ersteApp:pick(text,"Erste App"),
+    geplant:pick(text,"Geplante Apps / Erfahrung"),
+    text:text,
+    status:"offen",
+    datum:new Date().toLocaleDateString("de-AT")
+  };
+  if(!d.konto||!d.studio){toast("⚠️ Das sieht nicht nach einer Entwickler-Anfrage aus");return}
+  var liste=lade();
+  var alt=liste.filter(function(x){return x.konto.toLowerCase()===d.konto.toLowerCase()})[0];
+  if(alt&&alt.status==="genehmigt"){toast("✅ "+d.studio+" ist schon angenommen");return}
+  liste=liste.filter(function(x){return x.konto.toLowerCase()!==d.konto.toLowerCase()});
+  liste.unshift(d);
+  speichere(liste);
+  $("importText").value="";
+  toast("📥 Anfrage von "+d.studio+" übernommen – jetzt annehmen oder ablehnen");
+  zeigen();
+}
+function entscheiden(index,status){
+  var liste=lade();
+  if(!liste[index])return;
+  liste[index].status=status;
+  speichere(liste);
+  toast(status==="genehmigt"?"✅ Entwickler angenommen: "+liste[index].studio:"❌ Anfrage abgelehnt: "+liste[index].studio);
+  zeigen();
+}
+function loeschen(index){
+  var liste=lade();
+  if(!liste[index])return;
+  if(!confirm("Anfrage von "+liste[index].studio+" wirklich löschen?"))return;
+  liste.splice(index,1);
+  speichere(liste);
+  zeigen();
+}
+function entscheidungsText(d){
+  if(d.status==="genehmigt"){
+    return "✅ RAPTOR STORE – ENTWICKLER ANGENOMMEN\n"+
+      (d.code?"Antragscode: "+d.code+"\n":"")+
+      "Kontoname: "+d.konto+"\nStudio: "+d.studio+
+      "\n\nWillkommen im Rudel! Du bist als Entwickler im Raptor Store angenommen und darfst Apps hochladen. Das Hochladen kostet Coins, und neue Apps starten unsichtbar in der Testphase.\n\nDein Rudel. Dein Revier. Deine Rückendeckung.\nRaptorForge Studio";
+  }
+  return "❌ RAPTOR STORE – ENTWICKLER-ANFRAGE ABGELEHNT\n"+
+    (d.code?"Antragscode: "+d.code+"\n":"")+
+    "Kontoname: "+d.konto+"\nStudio: "+d.studio+
+    "\n\nDeine Entwickler-Anfrage wurde leider abgelehnt. Du hast keine Rechte zum Hochladen im Raptor Store.\n\nRaptorForge Studio";
+}
+function kopieren(index,was){
+  var d=lade()[index];
+  if(!d)return;
+  var text=was==="entscheidung"?entscheidungsText(d):d.text;
+  function fertig(){toast(was==="entscheidung"?"📋 Entscheidungs-Text kopiert":"📋 Anfrage-Text kopiert – jetzt in der App im Adminbereich einfügen")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(fertig).catch(function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");fertig()}catch(e){toast("⚠️ Kopieren ging nicht – Text bitte markieren und kopieren")}
+    document.body.removeChild(ta);
+  }
+}
+function zeigen(){
+  var liste=lade();
+  $("statOffen").textContent=liste.filter(function(x){return x.status==="offen"}).length;
+  $("statGenehmigt").textContent=liste.filter(function(x){return x.status==="genehmigt"}).length;
+  $("statAbgelehnt").textContent=liste.filter(function(x){return x.status==="abgelehnt"}).length;
+  $("leerText").style.display=liste.length?"none":"block";
+  $("liste").innerHTML=liste.map(function(d,i){
+    var badge=d.status==="genehmigt"?'<span class="badge genehmigt">✅ Angenommen</span>':
+      d.status==="abgelehnt"?'<span class="badge abgelehnt">❌ Abgelehnt</span>':
+      '<span class="badge offen">⏳ Wartet auf Entscheidung</span>';
+    var details=[
+      "👤 Kontoname: "+d.konto,
+      d.kontakt?"📧 Kontakt: "+d.kontakt:"",
+      d.discord&&d.discord!=="—"?"💬 Discord-ID: "+d.discord:"",
+      d.kategorie?"🗂️ Kategorie: "+d.kategorie:"",
+      d.ersteApp&&d.ersteApp!=="—"?"📱 Erste App: "+d.ersteApp:"",
+      d.geplant?"💡 Geplante Apps / Erfahrung: "+d.geplant:"",
+      d.code?"🎫 Antragscode: "+d.code:"",
+      "📅 Übernommen am "+d.datum
+    ].filter(Boolean).join("\n");
+    var mailKnopf="";
+    if(d.status!=="offen"&&d.kontakt&&d.kontakt.indexOf("@")>0){
+      mailKnopf='<button class="grey" onclick="location.href=\'mailto:'+esc(d.kontakt)+'?subject='+encodeURIComponent("Raptor Store: Deine Entwickler-Anfrage")+'&body='+encodeURIComponent(entscheidungsText(d))+'\'">📧 Entscheidung per E-Mail schicken</button>';
+    }
+    return '<div class="anfrage">'+
+      "<h3>👨‍💻 "+esc(d.studio)+"</h3>"+badge+
+      '<div class="detail">'+esc(details)+"</div>"+
+      (d.status==="offen"
+        ? '<div class="row"><button onclick="entscheiden('+i+',\'genehmigt\')">✅ Annehmen</button>'+
+          '<button class="red" onclick="entscheiden('+i+',\'abgelehnt\')">❌ Ablehnen</button></div>'
+        : "<pre>"+esc(entscheidungsText(d))+"</pre>"+
+          '<button onclick="kopieren('+i+',\'entscheidung\')">📋 Entscheidungs-Text kopieren</button>'+mailKnopf+
+          '<button class="gold" onclick="kopieren('+i+',\'anfrage\')">📋 Anfrage-Text für die App kopieren</button>'+
+          '<div class="row"><button class="grey" onclick="entscheiden('+i+',\''+(d.status==="genehmigt"?"abgelehnt":"genehmigt")+'\')">'+(d.status==="genehmigt"?"❌ Doch ablehnen":"✅ Doch annehmen")+"</button>"+
+          '<button class="red" onclick="loeschen('+i+')">🗑️ Löschen</button></div>')+
+      "</div>";
+  }).join("");
+}
+zeigen();
+</script>
+</body>
+</html>
