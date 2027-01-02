@@ -20,14 +20,31 @@ p{color:#c9e4d2;line-height:1.65;font-size:17px}
 </head>
 <body>
 <div class="card">
-<div class="big">🦖👋</div>
-<h1>Dein Konto wurde <span class="accent">gelöscht</span></h1>
-<p>Schade, dass du gehst. Dein Konto im <strong>Raptor Store</strong> wurde erfolgreich gelöscht.</p>
+<div class="big" id="bigIcon">🦖👋</div>
+<h1 id="titel">Dein Konto wurde <span class="accent">gelöscht</span></h1>
+<p id="hauptText">Schade, dass du gehst. Dein Konto im <strong>Raptor Store</strong> wurde erfolgreich gelöscht.</p>
+<div id="bestaetigenBox" style="display:none">
+<p>⚠️ <strong>Dein Konto ist noch da!</strong><br>Erst wenn du jetzt auf den roten Knopf tippst, wird es wirklich gelöscht. Wenn du das nicht willst, schließe diese Seite einfach – dann bleibt dein Konto.</p>
+<a class="btn" id="loeschenBtn" href="#" style="background:linear-gradient(135deg,#b02323,#e05252);box-shadow:0 12px 30px rgba(224,82,82,.35)">🗑️ Ja, mein Konto jetzt löschen</a>
+<a class="btn grey" href="https://derfoxentwickler.github.io/App-Store/">Nein, Konto behalten</a>
+</div>
 <p>Du warst Teil unseres Rudels – und im Revier bleibt immer ein Platz für dich frei. Wenn du zurückkommen willst, erstellst du einfach ein neues Konto in der App und bist wieder dabei.</p>
 <div class="spruch">Dein Rudel. Dein Revier.<br>Deine Rückendeckung.</div>
 <a class="btn" href="https://derfoxentwickler.github.io/App-Store/">👨‍💻 Als Entwickler wieder eintragen</a>
 <a class="btn grey" href="https://t.me/RaptorForgeStudio_chat">💬 In unsere Telegram-Gruppe</a>
 <p class="small">RaptorForge Studio · Raptor Store<br>Diese Seite hast du über den Knopf in deiner Abschieds-E-Mail geöffnet.</p>
 </div>
+<script>
+var params=new URLSearchParams(location.search);
+var code=(params.get("code")||"").toUpperCase();
+var konto=params.get("konto")||"";
+if(code){
+  document.getElementById("bigIcon").textContent="🦖⚠️";
+  document.getElementById("titel").innerHTML="Konto wirklich <span class=\"accent\">löschen?</span>";
+  document.getElementById("hauptText").textContent="Hallo "+(konto||"")+", du hast das Löschen deines Kontos im Raptor Store angefordert.";
+  document.getElementById("bestaetigenBox").style.display="block";
+  document.getElementById("loeschenBtn").href="raptorstore://loeschen/"+code;
+}
+</script>
 </body>
 </html>
